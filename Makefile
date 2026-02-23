@@ -2,6 +2,7 @@ CURRENT_DIRECTORY := $(shell pwd)
 
 start:
 	docker-compose up --build  && docker-compose up -d
+	docker-compose exec myprojectdjango python manage.py migrate
 
 stop:
 	docker-compose stop
