@@ -1,4 +1,4 @@
-FROM python:3.15-rc-alpine
+FROM python:3.13-alpine
 
 EXPOSE 8000
 
@@ -9,12 +9,14 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
 RUN apk update && apk add --no-cache \
-    postgresql-dev python3-dev 
+    postgresql-dev python3-dev build-base libffi-dev 
 
-# Install pip requirements
-COPY requirements.txt .
-RUN python -m pip install -r requirements.txt
-ENV VAR1=10 
+# Install Poetry and project dependencies
+RUN python -m pip install --no-cache-dir poetry==2.3.2
+ENV POETRY_VIRTUALENVS_CREATE=false
+
+COPY pyproject.toml ./
+RUN poetry install --no-interaction --no-ansi --no-root --with dev
 
 WORKDIR /app
 COPY . /app
@@ -25,8 +27,8 @@ RUN addgroup -S appuser \
  && chown -R appuser:appuser /app
 USER appuser
 
-RUN python manage.py collectstatic --noinput
+RUN poetry run python manage.py collectstatic --noinput
 
 # During debugging, this entry point will be overridden. For more information, please refer to https://aka.ms/vscode-docker-python-debug
 # CMD ["gunicorn", "--bind", "0.0.0.0:8000", "myprojectdjango.wsgi"]
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+CMD ["poetry", "run", "python", "manage.py", "runserver", "0.0.0.0:8000"]
