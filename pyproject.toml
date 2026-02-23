@@ -12,6 +12,7 @@ gunicorn = "25.0.3"
 django-extensions = "4.1"
 djangorestframework = "3.16.1"
 stripe = "14.3.0"
+psycopg2 = "2.9.11"
 
 [tool.poetry.group.dev.dependencies]
 debugpy = "^1.8.12"
